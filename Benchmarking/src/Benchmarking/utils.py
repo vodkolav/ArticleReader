@@ -6,6 +6,7 @@ import collections.abc
 from typing import Dict, Any, List, Union, Tuple
 import numpy as np
 import re 
+from copy import deepcopy
 # JSON delamination and recombination utility functions
 
 
@@ -280,7 +281,7 @@ def span_grid(grid, templ):
     cells, signatures = permutations(grid)
 
     for caSe, siGn in zip(cells, signatures):
-        t = templ.copy()
+        t = deepcopy(templ)
         caSe[cidp] = signature_fmt(siGn)
         # brpt_anchr(k, 'meta.chunk_length')
         for k,v in caSe.items():

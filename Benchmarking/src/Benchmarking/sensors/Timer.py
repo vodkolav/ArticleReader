@@ -10,7 +10,8 @@ class Timer(Sensor):
 
         self.func_names = func_name
         self.Class = Class
-        self.storage = {vn:[] for vn in self.func_names}
+        self.storage = [] 
+        # {vn:[] for vn in self.func_names}
 
 
     def attach_to(self, *args, **kwargs):
@@ -49,10 +50,11 @@ class Timer(Sensor):
 
     def collect(self, func_name, start_time, end_time):
         
-        data = dict(start_time = start_time, 
+        data = dict(func_name = func_name,
+                    start_time = start_time, 
                     end_time = end_time, 
                     duration = end_time - start_time )
-        self.storage[func_name].append(deepcopy(data))
+        self.storage.append(deepcopy(data))
 
 
     def results(self, **kwargs):
@@ -65,9 +67,9 @@ class Timer(Sensor):
         Returns:
             _type_: _description_
         """
-        return {fn:data for fn,data in self.storage.items() if fn in self.func_names}
+        return [item for item in self.storage if item['func_name'] in self.func_names]
 
 
     def reset(self):
-        self.storage = {vn:[] for vn in self.func_names}
+        self.storage = [] # {vn:[] for vn in self.func_names}
 

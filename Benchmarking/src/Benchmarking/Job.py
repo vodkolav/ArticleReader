@@ -204,7 +204,9 @@ class Job: # or worker? for multithreading...
         for path, conf in tracks.items():
 
             self.AttachSensor(obj, path=".tracks." + path, **conf)
-        obj.tele = self.tele 
+        
+        if hasattr(obj, 'tele'):
+            obj.tele = self.tele 
 
 
     def tracks_configs(self, tracks):
