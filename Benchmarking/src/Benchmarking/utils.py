@@ -299,7 +299,7 @@ def signature_fmt(sig):
     if sig is None:
         return "single.case"
     res= [str(k).split(".")[-1] + "=" + str(v) for k,v in sig.items()]
-    res = ".".join(res)
+    res = " ".join(res)
     return res
 
 
@@ -317,8 +317,8 @@ def mgn(x,y):
 
 def mg(A,B, sign):
     res = [mgn(x, y) for x in A for y in B]
-    if len(B) >1 :
-        sign = [mgn(x, y) for x in sign for y in B]
+    # if len(B) >1 :
+    sign = [mgn(x, y) for x in sign for y in B]
     return res, sign
 
 

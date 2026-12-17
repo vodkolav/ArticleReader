@@ -113,7 +113,7 @@ class Bench:
 
     @property
     def grid(self):
-        return self.config["grid"] if "grid" in self.config else {}
+        return self.config["grid"] if "grid" in self.EXPERMT.config else {}
 
 
     @grid.setter
@@ -127,7 +127,7 @@ class Bench:
             {json.dumps(val)}
             """
             self.TELE.warning(msg)
-        self.config["grid"] = val 
+        self.EXPERMT.config["grid"] = val 
 
 
     def unfurl_grid(self, case_template, grid):
@@ -141,7 +141,7 @@ class Bench:
             }
         """
         self.grid = grid
-        self.TODOcases = [Case(c) for c in span_grid(grid, case_template)]
+        self.TODOcases.extend([Case(c) for c in span_grid(grid, case_template)])
         self.TELE.print(f"Unfurled grid into {len(self.TODOcases)} TODOcases")
 
         self.check_existing()
