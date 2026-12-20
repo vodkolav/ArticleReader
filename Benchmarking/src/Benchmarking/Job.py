@@ -168,7 +168,7 @@ class Job: # or worker? for multithreading...
         snsr.tele = self.tele
 
         if path in self.sensors.keys():
-            self.tele.warning("replacing sensor", path)
+            self.tele.print("replacing sensor", path)
 
         self.sensors[path] = snsr
 

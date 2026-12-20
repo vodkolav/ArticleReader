@@ -14,7 +14,7 @@ from typing import Dict
 from copy import deepcopy
 
 
-class DummyTelemetryManager:
+class Telemetry:
     # TODO: maybe make it an abstract base class, 
     # and have TelemetryManager inherit from it.
     # also, make it a simple proxy for print() with 
@@ -35,8 +35,19 @@ class DummyTelemetryManager:
     def warning(self, *what):
         pass
 
+    def debug(self, *what):
+        pass
 
-class TelemetryManager:
+    @property
+    def CAse(self): ...
+
+    @property
+    def pipeline(self): ...
+
+    def get_sensor(self, name: str): ...
+
+
+class TelemetryManager(Telemetry):
     #TODO: rename to just Telemetry
     #TODO: implement proper logging
     #TODO: implement progression percentage of individual cases and the whole experiment
@@ -121,12 +132,11 @@ class TelemetryManager:
 
 
     def print(self, *what):
-        #TODO: rename to info
+        # print is same as info
         self.Log(*what, type = "info")
 
-
-    # def Log(self, entry:dict): 
-    #     self.log.append(entry)
+    def info(self, *what):
+        self.print(*what)
 
 
     def Log(self, *what, type = 'info', **kwargs):
@@ -168,7 +178,7 @@ class TelemetryManager:
 
     def ping(self, *what) -> None:  
         self.Log(*what, type= 'ping' )
-       
+
 
     def warning(self, *what):
         self.Log(*what, type = "warning")
