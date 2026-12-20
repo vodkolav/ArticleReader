@@ -122,14 +122,14 @@ class TelemetryManager:
 
     def print(self, *what):
         #TODO: rename to info
-        self._print(*what, type = "info")
+        self.Log(*what, type = "info")
 
 
-    def Log(self, entry:dict): 
-        self.log.append(entry)
+    # def Log(self, entry:dict): 
+    #     self.log.append(entry)
 
 
-    def _print(self, *what, type = 'info', **kwargs):
+    def Log(self, *what, type = 'info', **kwargs):
 
         #TODO: make this make sense
         what = " ".join([str(w) for w in  what])
@@ -149,22 +149,29 @@ class TelemetryManager:
         if 'traceback' in kwargs:
             entry['traceback'] = kwargs['traceback']
 
-        self.Log(entry)
-
-        nl = kwargs["newline"] if 'newline' in kwargs else True
+        self.log.append(entry)
 
         message = self.format_entry(entry)
 
-        if self.lastType == "ping" and type != "ping":
-            message ="\n" + message
-            # self.display("", newline=True)
+        self.display(message, type)
 
-        self.display(message, newline=nl)
+
+    def display(self, what, type = 'info') -> None:
+
+        if self.lastType == "ping" and type == "ping":
+            print("\r", what, end='')
+        else:
+            print("\n", what, end='')
+
         self.lastType = type
 
 
+    def ping(self, *what) -> None:  
+        self.Log(*what, type= 'ping' )
+       
+
     def warning(self, *what):
-        self._print(*what, type = "warning")
+        self.Log(*what, type = "warning")
 
 
     def error(self, *what):
@@ -180,13 +187,13 @@ class TelemetryManager:
                       "exception": ex.__repr__(),
                       "traceback": trace} 
 
-        self._print(*what, type = "error", **kwargs)
+        self.Log(*what, type = "error", **kwargs)
         if self.Job.onerror == "fail":
             raise
 
 
     def debug(self, *what):
-        self._print(*what, type = "debug")
+        self.Log(*what, type = "debug")
 
 
     def format_entry(self, entry: dict):
@@ -194,21 +201,6 @@ class TelemetryManager:
         newentry['timestamp'] = T.timestamp(newentry['time'])
         disp = "[{type}] {timestamp}: {message}"
         return disp.format(**newentry).replace("\n", " ")
-
-
-    def display(self, what, newline = False) -> None:
-        if newline:
-            print(what)
-        else:
-            print(f"\r{what}", " "*100 , end='')
-
-
-    def ping(self, *what) -> None:
-        if self.lastType == 'ping':
-            self._print(*what, type= 'ping', newline=False)
-        else:
-            self._print(*what, type= 'ping', newline=True)
-        self.lastType = 'ping'
 
 
     def collect_log(self, CAse: Case):
@@ -245,5 +237,5 @@ class TelemetryManagerHandler(logging.Handler):
 
         # Pass the formatted message and/or the raw record to your manager
         # The exact method call depends on your manager's API
-        self.manager._print(**entry)
+        self.manager.Log(**entry)
 
