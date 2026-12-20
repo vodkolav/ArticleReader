@@ -3,8 +3,8 @@
 from Benchmarking import utils as butils
 from Benchmarking.Case import Case
 from Benchmarking.timeutils import Time as T
-from Benchmarking.sensors.Sensor import Sensor
-# from Benchmarking.Job import Job
+from Benchmarking.interfaces import JobContext
+
 
 import os
 import numpy as np
@@ -43,21 +43,30 @@ class TelemetryManager:
     """
     Manages the collection of training and evaluation metrics.
     """
-
     log: list
-    sensors: Dict[str,Sensor] = {}
 
-    CAse: Case
+    Job: JobContext
+
+    @property
+    def CAse(self):
+        return self.Job.CASE
+
+    @property
+    def pipeline(self):
+        return self.Job.pipeline
+
+    def get_sensor(self, name: str): 
+        return self.Job.get_sensor(name)
 
 
-    def __init__(self, Case, log_level=logging.WARNING): # experiment_config: dict ):
+    def __init__(self, hostJob: JobContext, log_level=logging.WARNING): # experiment_config: dict ):
 
         # sensors are independent components that 
         # usually track system resources, such as memory/GPU etc.
         # run on separate threads
         # not in sync with telemetry episodes/epochs
 
-        self._CAse = Case
+        self.Job = hostJob
 
         self.log = []
 
@@ -167,10 +176,13 @@ class TelemetryManager:
             what = list(what)
             ex = what.pop(i)
             trace = '\n'.join(traceback.format_tb(ex.__traceback__))
-            kwargs = {"message": ex.__repr__(),
+            kwargs = {"message": " ".join(what), 
+                      "exception": ex.__repr__(),
                       "traceback": trace} 
 
         self._print(*what, type = "error", **kwargs)
+        if self.Job.onerror == "fail":
+            raise
 
 
     def debug(self, *what):
@@ -203,91 +215,6 @@ class TelemetryManager:
         CAse.update_case(".tracks.log", {})
         CAse.update_case(".tracks.log.data", self.log)
         # TODO: make log one of the sensors? 
-
-
-    def AttachSensor(self, obj, path, **kwargs):
-
-        level, tracks, label = butils.nunpack(path.split("."),3)
-
-
-        if tracks != "tracks":
-            raise ValueError("path not recognized: " + path)
-
-        sensor = kwargs["sensor"]
-
-        obj = self.fits(obj, **kwargs)
-        if obj == None:
-            return
-
-        match sensor:
-            case "harvest":
-                config = kwargs # self.CAse.get_path(path)
-                from Benchmarking.sensors.Harvester import Harvester
-                snsr = Harvester(**config)
-                snsr.attach_to(obj)
-
-            case "timer":
-                config = kwargs
-                from Benchmarking.sensors.Timer import Timer
-                snsr = Timer(**config)
-                snsr.attach_to(obj)
-
-            case "episodes":
-                config = self.CAse.get_path(path) # TODO: change these to kwarrgs too
-                from Benchmarking.sensors.EpisodeTracker import EpisodeTracker
-                snsr = EpisodeTracker(**config)
-                summ_func = getattr(obj, kwargs['summary_func'])
-                func = snsr.attach_to(func, summ_func)
-
-            case "resources":
-
-                if "config" in kwargs:
-                    config = kwargs["config"]
-                else:
-                    config = self.CAse.get_path(path)
-                from Benchmarking.sensors.MemoryMonitor import MemoryMonitor
-                snsr = MemoryMonitor(**config)
-                #summ_func = kwargs['summary_func']
-                func = snsr.attach_to(func)
-
-            case "profile":
-                if  path in self.sensors:
-                    snsr = self.sensors[path]
-                else:
-                    if "config" in kwargs:
-                        config = kwargs["config"]
-                    else:
-                        config = self.CAse.get_path(path)
-                        # config = butils.get_path(path, self.case, default= {})  
-                        # TODO: verify we really don't need 'default' parameter
-                    from Benchmarking.sensors.MemoryProfiler import MemoryProfiler
-                    snsr = MemoryProfiler(**config)
-                func = snsr.attach_to(func)
-
-        #TODO: check whether its better to do this inside sensor.attach_to or here. 
-        #copilot: probably here, because we want to keep the original func intact for other sensors to attach to it.
-        
-        snsr.tele = self.tele
-
-        if path in self.sensors.keys():
-            self.tele.warning("replacing sensor:", path)
-
-        self.sensors[path] = snsr
-
-            #case "log":  TODO: decide if me make it a sensor too. or leave it special
-
-
-    def collect_sensors(self, CAse: Case):
-
-        for k,v in self.sensors.items():
-            sens_summary = deepcopy(v.summarize())
-            sens_data    = deepcopy(v.results())
-            if "profile" in k and sens_summary['data']!=[]:
-                self.save_other(sens_summary)
-
-            CAse.update_case(k + ".summary", sens_summary)
-            CAse.update_case(k + ".data", sens_data)
-            v.reset()
 
 
 class TelemetryManagerHandler(logging.Handler):

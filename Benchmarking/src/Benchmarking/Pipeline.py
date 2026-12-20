@@ -1,18 +1,15 @@
 from abc import abstractmethod
-from Benchmarking.telemetry_manager import TelemetryManager
+from Benchmarking.telemetry_client import TelemetryClient
 
-class Pipeline:
+class Pipeline(TelemetryClient):
 
-    tele: TelemetryManager
     initializers: dict
 
     @property
     def results(self):
         pass
 
-    def __init__(self, output_dir = "output", 
-                 checkpoints_dir="checkpoints", 
-                 patt = "*"):
+    def __init__(self):
         self.delamination_spec = []
         pass
     

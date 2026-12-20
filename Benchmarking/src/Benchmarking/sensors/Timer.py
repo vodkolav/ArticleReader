@@ -7,7 +7,6 @@ from .Sensor import Sensor
 class Timer(Sensor):
 
     def __init__(self, func_name, Class="Job", **kwargs):
-
         self.func_names = func_name
         self.Class = Class
         self.storage = [] 
@@ -33,7 +32,7 @@ class Timer(Sensor):
                         output = timed_f(*wargs, **kwwargs)  # Run the original forward pass                    
 
                     except Exception as e:
-                        self.tele.error(str(e), "Cause:",  str(e.__cause__))
+                        self.tele.error("Error in Timer wrapper", e )
                         self.exception = str(e)
                         output = None
 

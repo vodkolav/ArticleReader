@@ -1,9 +1,10 @@
 
+from Benchmarking.telemetry_client import  TelemetryClient
 
 
-class Sensor:
+class Sensor(TelemetryClient):
 
-    def __init__(self):
+    def __init__(self, **kwargs):
         pass
 
     def attach_to(self, **kwargs):

@@ -24,6 +24,11 @@ class Job: # or worker? for multithreading...
 
 
     @property
+    def CASE(self):
+        return self.CAse
+
+
+    @property
     def onerror(self):
         return self.bench.onerror
 
@@ -31,7 +36,7 @@ class Job: # or worker? for multithreading...
     def __init__(self, bench):
 
         self.CAse = Case({})
-        self.tele = TelemetryManager(self.CAse)
+        self.tele = TelemetryManager(self)
         self.tele.intercept_logging(log_level=logging.WARNING)
         self.bench = bench
         self.pipeline = bench.pipeline()
@@ -198,7 +203,6 @@ class Job: # or worker? for multithreading...
         # or
         # - only attach if the obj has an attribute specified by 'func_name'  
         
-        self.tele.CAse = new_case
         tracks = new_case['tracks']
 
         for path, conf in tracks.items():

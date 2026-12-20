@@ -31,7 +31,6 @@ class Harvester(Sensor):
             break_2d_vectors: whether to break 2d vectors. TODO: support not just 2D
 
         """
-        
         # TODO: add option to specify how to treat error when variable is not found in fnlocals, e.g ignore, warn, or raise error
         self.func_name = func_name
         self.varnames = varnames
@@ -80,7 +79,7 @@ class Harvester(Sensor):
                 # i_episode = summary_func(mode="index")
 
             except Exception as e:
-                self.tele.error(str(e), "Cause:",  str(e.__cause__))
+                self.tele.error("Error in Harvester wrapper", e )
                 self.exception = str(e)
                 output = None
 

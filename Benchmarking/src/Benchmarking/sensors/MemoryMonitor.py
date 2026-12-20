@@ -29,7 +29,6 @@ class MemoryMonitor(Sensor):
         self.process = psutil.Process(os.getpid())
         self.memory_limit = int(psutil.virtual_memory().total *0.9) #self.get_free_memory_bytes()*1.2 #20000 # 40000
         self.last_process_count = 0
-        self.tele = None
         #self.init_rss_mb = self.get_memory_usage_mb()
         
         self.resil = ResilientMonitor(self, **kwargs)
