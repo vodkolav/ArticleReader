@@ -2,7 +2,7 @@ from copy import deepcopy
 import warnings
 import numpy as np
 from Benchmarking.timeutils import Time as T
-from Benchmarking.utils import LEN
+from Benchmarking.utils import LEN, describe
 from .Sensor import Sensor
 
 class Harvester(Sensor):
@@ -63,7 +63,7 @@ class Harvester(Sensor):
             varbl = fnlocals[var].__getattribute__(atr)
             return varbl
         else:
-            return fnlocals[vn]
+            return fnlocals.get(vn, np.nan)
 
 
 
@@ -130,14 +130,16 @@ class Harvester(Sensor):
             return size
         
         thissize = len(content)
-        if size!=1: 
-            if thissize != size: 
+        if size==1: 
+            size = thissize
+        else: 
+            if thissize == 0:
+                pass
+            elif thissize != size: 
                 if self.on_size_mismatch == 'warn':
                     warnings.warn("Mismatch in collected variables sizes") 
                 elif self.on_size_mismatch == 'error':
                     raise ValueError("All variables within particular collect() call must be either of the same size or scalars ")
-        else: 
-            size = thissize
 
         return size
 
@@ -164,7 +166,11 @@ class Harvester(Sensor):
 
         e = lambda k: k.split(".")[-1] if self.extract_attrs else k
 
-        store = {e(vn): np.concatenate(vals,axis=0) if vals else np.array([]) for vn, vals in self.storage.items()}
+        # store = {e(vn): np.concatenate(vals,axis=0) if vals else np.array([]) for vn, vals in self.storage.items()}
+
+        store = {}
+        for vn, vals in self.storage.items():
+            store[e(vn)] = np.concatenate(vals,axis=0) if vals else np.array([]) 
 
         if self.break_2d_vectors:
             tmp = [self.break_2D_vec(k,v) for k,v in store.items()]
@@ -184,7 +190,7 @@ class Harvester(Sensor):
     def sizes(self, results):
 
         lens = [LEN(v) for v in results.values()]
-        allSameSize = all([a == lens[0] for a in lens])
+        allSameSize = all([a == lens[0] or a == 0 for a in lens])
         if not allSameSize: 
             if self.on_size_mismatch == 'warn':
                 warnings.warn("Mismatch in collected variables sizes:" + str(lens)) 

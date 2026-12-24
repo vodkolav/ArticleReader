@@ -113,7 +113,7 @@ class Bench:
 
     @property
     def grid(self):
-        return self.config["grid"] if "grid" in self.EXPERMT.config else {}
+        return self.EXPERMT.config["grid"] if "grid" in self.EXPERMT.config else {}
 
 
     @grid.setter
@@ -127,7 +127,7 @@ class Bench:
             {json.dumps(val)}
             """
             self.TELE.warning(msg)
-        self.EXPERMT.config["grid"] = val 
+        self.EXPERMT.update_case("config.grid", val ) 
 
 
     def unfurl_grid(self, case_template, grid):
@@ -149,14 +149,14 @@ class Bench:
         #TODO: allow to add multiple grids for "or" combinations
 
 
-    def set_cases(self, cases: dict):
+    def add_cases(self, cases: dict):
         """just add cases as is, without unfurling a grid
 
         Args:
             cases (list): list of dir, every dir is a case
         """
         #TODO: validate all incoming cases signatures are also unique among themselves.
-        self.TODOcases = [Case(c) for c in cases]
+        self.TODOcases.extend([Case(c) for c in cases])
         self.check_existing()
 
 

@@ -70,9 +70,15 @@ class Job: # or worker? for multithreading...
         finally:
             cid = self.CAse.ID["case_id"]
             #TODO: these might fail as well. handle that gracefully
-            self.close_case()
             try:
-                 self.pipeline.post_case()
+                self.close_case()
+            except Exception as e1:
+                self.tele.error("Error closing case: ", e1)
+                if self.onerror == "fail":
+                    raise
+
+            try:
+                self.pipeline.post_case()
             except Exception as ee:
                 self.tele.error("Error producing post-processing data for case:", cid, ee)
                 if self.onerror == "fail":
@@ -162,9 +168,6 @@ class Job: # or worker? for multithreading...
                     snsr = MemoryProfiler(**config)
                 func = snsr.attach_to(func)
 
-        #TODO: check whether its better to do this inside sensor.attach_to or here. 
-        #copilot: probably here, because we want to keep the original func intact for other sensors to attach to it.
-        
         snsr.tele = self.tele
 
         if path in self.sensors.keys():

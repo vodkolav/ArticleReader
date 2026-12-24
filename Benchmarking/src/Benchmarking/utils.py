@@ -386,8 +386,8 @@ def nunpack(a,n):
     return aa[:n] 
 
 
-def describe(subst, how='print', max_len=1000):
-    summ = dig({".":subst},-1,max_len=max_len)
+def describe(subst, how='print', max_len=1000, item = -1):
+    summ = dig({".":subst},-1,max_len=max_len, item=item)
     if how == 'print':
         print(summ)
     else:
@@ -435,7 +435,7 @@ def one(k,v,f, **kw):
     return fmt
 
 
-def strepr(value, max_len = 1000):
+def strepr(value, max_len = 1000, **kw):
     """shorten string. show only beginning and end with a '...' in between
     relevant for previewing very long strings 
 
@@ -457,11 +457,11 @@ def dig(subst, f, **kw):
         summ = ["  "] + [ one(f'\"{k}\"',v,f+1, **kw) for k,v in subst.items() ]
         summ = "\n".join(summ)
     elif isinstance(subst, (list, tuple)) :
-        lastitem = f'[{len(subst)}]' 
-        summ = "\n" + one(lastitem,subst[-1],f+1, **kw)
+        i, itm = grab(subst, **kw)
+        summ = "\n" + one(f'[{i}]', itm, f+1, **kw)
     elif isinstance(subst, np.ndarray) :
-        lastitem = f'[{len(subst)}]' 
-        summ = "\n" + one(lastitem,subst[-1],f+1, **kw)
+        i, itm = grab(subst, **kw)
+        summ = "\n" + one(f'[{i}]', itm, f+1, **kw)
     elif isinstance(subst, str):
         summ = f"'{strepr(subst.replace("\n",""),**kw)}'"
         # summ = f"'{subst.replace("\n","\n" + "    "*(f+1))}'"
@@ -469,6 +469,16 @@ def dig(subst, f, **kw):
         summ = strepr(str(subst), **kw)
     return  summ
 
+
+def grab(subst, item =0, **kw):
+    lastitem = len(subst)
+    # TODO: handle case when subst = []
+    if lastitem == 0:
+        return 'empty', None
+    elif abs(item)< lastitem:
+        return item, subst[item]
+    else: 
+        return lastitem, subst[lastitem]
 
 
 def TrackWithID(CAses: list[dict], track: str):

@@ -38,6 +38,10 @@ class Telemetry:
     def debug(self, *what):
         pass
 
+    def brpt(self, expr):
+        if expr:
+            self.debug("break me fully")
+
     @property
     def CAse(self): ...
 
@@ -181,11 +185,16 @@ class TelemetryManager(Telemetry):
 
 
     def warning(self, *what):
-        self.Log(*what, type = "warning")
+        kwargs = self.process_exceptions(what)
+        self.Log(*what, type = "warning", **kwargs)
 
 
     def error(self, *what):
+        kwargs = self.process_exceptions(what)
+        self.Log(*what, type = "error", **kwargs)
 
+
+    def process_exceptions(self, *what):
         gotExceptions = [isinstance(w,Exception) for w in what]
         kwargs = {}
         if any(gotExceptions):
@@ -194,12 +203,9 @@ class TelemetryManager(Telemetry):
             ex = what.pop(i)
             trace = '\n'.join(traceback.format_tb(ex.__traceback__))
             kwargs = {"message": " ".join(what), 
-                      "exception": ex.__repr__(),
-                      "traceback": trace} 
-
-        self.Log(*what, type = "error", **kwargs)
-        if self.Job.onerror == "fail":
-            raise
+                        "exception": ex.__repr__(),
+                        "traceback": trace} 
+        return kwargs
 
 
     def debug(self, *what):
